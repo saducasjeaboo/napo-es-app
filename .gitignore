@@ -1,3 +1,9 @@
+# Released installers are build output, not source.
+desktop/dist/
+desktop/src/app-config.json
+desktop/node_modules/
+
+# Signing material must never be committed.
 *.keystore
 keystore.b64
 storepass.txt

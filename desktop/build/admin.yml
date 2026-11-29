@@ -1,0 +1,31 @@
+appId: je.site.napoelementaryschool.admin.desktop
+productName: NES Admin
+copyright: Copyright © 2026 Napo Elementary School
+
+directories:
+  output: dist/admin
+  buildResources: build
+
+files:
+  - src/**/*
+  - package.json
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/icon-admin.png
+  # The download links on the site expect this exact file name.
+  artifactName: nes-admin.exe
+
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: NES Admin
+  uninstallDisplayName: NES Admin
+  deleteAppDataOnUninstall: false
+
+publish: null

@@ -1,4 +1,4 @@
-name: Build Android apps
+name: Build apps
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,7 +77,7 @@ jobs:
           # "y" answers Bubblewrap's "regenerate the project?" prompt: the manifest
           # is checked in, the generated Gradle project is not.
           printf 'y\n' | bubblewrap build --skipPwaValidation
-          cp app-release-signed.apk "$GITHUB_WORKSPACE/napo-es.apk"
+          cp app-release-signed.apk "$GITHUB_WORKSPACE/napo-elementary-school.apk"
 
       - name: Build admin app (NES Admin)
         working-directory: android/admin
@@ -128,11 +128,65 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: android-apps
+          name: android
           path: |
-            napo-es.apk
+            napo-elementary-school.apk
             nes-admin.apk
             assetlinks.json
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install build tools
+        run: npm ci
+
+      - name: Build Napo ES (public site)
+        run: npm run dist:public
+
+      - name: Build NES Admin (admin panel)
+        run: npm run dist:admin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            desktop/dist/public/napo-elementary-school.exe
+            desktop/dist/admin/nes-admin.exe
+          if-no-files-found: error
+
+  # One release for both platforms: the site's links use
+  # releases/latest/download/<file>, and GitHub only has one "latest".
+  release:
+    needs: [android, windows]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: android
+          path: release
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: windows
+          path: release
+
+      - name: Show assets
+        run: ls -lh release
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -141,15 +195,16 @@ jobs:
           name: Napo ES apps v1.0.${{ github.run_number }}
           make_latest: true
           body: |
-            Napo ES (public site) and NES Admin (admin panel) — Android.
+            Napo ES (public site) and NES Admin (admin panel) — Android and Windows.
 
-            - `napo-es.apk` — installs as **Napo ES**
-            - `nes-admin.apk` — installs as **NES Admin**
-            - `assetlinks.json` — upload to `/.well-known/assetlinks.json` on the site
-              (removes the address bar; not required for the app to work)
+            - `napo-elementary-school.apk` — installs as **Napo ES** on Android
+            - `napo-elementary-school.exe` — installs as **Napo ES** on Windows
+            - `nes-admin.apk` — installs as **NES Admin** on Android
+            - `nes-admin.exe` — installs as **NES Admin** on Windows
+            - `assetlinks.json` — upload to `/.well-known/assetlinks.json` on the
+              site (removes the address bar; not required for the app to work)
 
-            Android will ask you to allow installing from this source the first time.
-          files: |
-            napo-es.apk
-            nes-admin.apk
-            assetlinks.json
+            Android will ask you to allow installing from this source the first
+            time. The Windows installers are not signed with a paid certificate,
+            so SmartScreen may offer **More info → Run anyway**.
+          files: release/*

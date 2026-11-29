@@ -14,7 +14,7 @@
   "enableNotifications": true,
   "startUrl": "/index.php",
   "iconUrl": "https://raw.githubusercontent.com/saducasjeaboo/napo-es-app/main/assets/icon-512.png",
-  "maskableIconUrl": "https://raw.githubusercontent.com/saducasjeaboo/napo-es-app/main/assets/icon-512.png",
+  "maskableIconUrl": "https://raw.githubusercontent.com/saducasjeaboo/napo-es-app/main/assets/icon-maskable-512.png",
   "monochromeIconUrl": "https://raw.githubusercontent.com/saducasjeaboo/napo-es-app/main/assets/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {

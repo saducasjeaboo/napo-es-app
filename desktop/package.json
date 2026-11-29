@@ -1,0 +1,17 @@
+{
+  "name": "nes-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Napo Elementary School desktop apps — a thin Electron shell around the live website.",
+  "main": "src/main.js",
+  "author": "Jeabo Ray Saducas",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dist:public": "node scripts/prepare.js public && electron-builder --win --config build/public.yml",
+    "dist:admin": "node scripts/prepare.js admin && electron-builder --win --config build/admin.yml"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

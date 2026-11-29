@@ -2,10 +2,10 @@
 
 Build configuration for the **Napo Elementary School** Android apps:
 
-| App | Package | Download asset |
+| App | Package | Download assets |
 |---|---|---|
-| Napo ES (public site) | `je.site.napoelementaryschool.twa` | `napo-es.apk` |
-| NES Admin (admin panel) | `je.site.napoelementaryschool.admin` | `nes-admin.apk` |
+| Napo ES (public site) | `je.site.napoelementaryschool.twa` | `napo-elementary-school.apk`, `napo-elementary-school.exe` |
+| NES Admin (admin panel) | `je.site.napoelementaryschool.admin` | `nes-admin.apk`, `nes-admin.exe` |
 
 Both are Trusted Web Activities: a thin native shell around
 `https://napoelementaryschool.site.je` using the visitor's own Chrome engine, so
@@ -18,22 +18,78 @@ Minimum Android version: 7.0 (API 24), required by `androidx.browser` 2.7.4.
 
 Stable — always the newest release:
 
-- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/napo-es.apk
+- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/napo-elementary-school.apk
 - https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/nes-admin.apk
 - https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/assetlinks.json
 
+- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/napo-elementary-school.exe
+- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/nes-admin.exe
+
 The school site's `install.php` and `admin/install-app.php` render these from
-`APP_APK_URL` / `APP_ADMIN_APK_URL` in `config/config.php`.
+`APP_APK_URL`, `APP_WINDOWS_URL` and `APP_ADMIN_*` in `config/config.php`. The
+public site never links a file directly: the Install page sends visitors to
+`/install/android-download` or `/install/windows-download` first, and only those
+pages have the download buttons.
+
+## Desktop (Windows)
+
+`desktop/` is one Electron shell built as two apps: the public site and the
+admin panel. NES Dev uses a copy of the same shell in its own repository
+(`saducasjeaboo/nes-dev-app`), because the Developer Panel ships separately.
+
+- `desktop/src/main.js` — the shell: loads the live site, gives each app its own
+  cookie jar, opens other sites in the normal browser, and shows its own
+  "No connection" page with a retry button.
+- `desktop/src/targets/*.json` — one JSON file per app (URL, window title,
+  colours, cookie partition).
+- `desktop/scripts/prepare.js` — copies the chosen target to
+  `src/app-config.json` before electron-builder runs, so each installer carries
+  exactly one app.
+- `desktop/build/*.yml` — electron-builder config per app, including the exact
+  `artifactName` the site's download links expect.
+
+Build locally with `cd desktop && npm install && npm run dist:public` (or
+`dist:admin`). The installers land in `desktop/dist/<target>/` and are build
+output, never committed.
+
+iOS is still to come; `APP_IOS_URL` points at a file that does not exist yet.
+
+## Icons
+
+The seal keeps a safe margin on every icon so no launcher mask clips it:
+
+| File | Use |
+|---|---|
+| `assets/icon-maskable-512.png` | Android adaptive/launcher icon (white background, seal at 70%) |
+| `assets/icon-512.png` | Any-purpose manifest icon |
+| `assets/icon-windows.png` | Future Windows build — transparent background, circular seal only |
+
+The site generates the same padding for its PWA icons
+(`assets/images/icon-maskable-512.png`, `icon-maskable-192.png`,
+`apple-touch-icon.png`) and for the transparent desktop icon
+(`icon-windows.png`).
 
 ## How a build happens
 
-`.github/workflows/android.yml` runs on every push to `main` and on demand:
+`.github/workflows/apps.yml` runs on every push to `main` and on demand, in
+three jobs:
 
-1. installs JDK 17 + the Android SDK,
-2. builds both TWAs with Bubblewrap using the release keystore from repo secrets,
-3. signs them and prints the signing SHA-256,
-4. attaches `napo-es.apk`, `nes-admin.apk` and `assetlinks.json` to a new release
-   tagged `app-v<run_number>` (marked latest).
+1. **android** (Ubuntu) — installs JDK 17 + the Android SDK, builds both TWAs
+   with Bubblewrap using the release keystore from repo secrets, and prints the
+   signing SHA-256.
+2. **windows** (Windows) — `npm ci` in `desktop/`, then electron-builder for
+   both apps, producing the two NSIS installers.
+3. **release** — collects whatever the two jobs produced and attaches
+   `napo-elementary-school.apk`, `napo-elementary-school.exe`, `nes-admin.apk`,
+   `nes-admin.exe` and `assetlinks.json` to one release tagged
+   `app-v<run_number>` (marked latest).
+
+Both platforms share a single release on purpose: every download link on the
+site uses `releases/latest/download/<file>`, and GitHub's "latest" is one
+release, so a separate Windows release would hide the APKs from those links.
+
+The Windows installers are not code-signed with a paid certificate, so
+SmartScreen may offer **More info → Run anyway** the first time.
 
 ### Build-time workarounds
 

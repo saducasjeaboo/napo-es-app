@@ -1,0 +1,9 @@
+{
+  "title": "Napo Elementary School",
+  "url": "https://napoelementaryschool.site.je/",
+  "partition": "nes-public",
+  "background": "#ffffff",
+  "icon": "assets/icon-public.png",
+  "appId": "je.site.napoelementaryschool.desktop",
+  "window": { "width": 1280, "height": 860 }
+}

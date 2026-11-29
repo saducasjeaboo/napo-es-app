@@ -1,132 +1,102 @@
-# Napo ES — apps for Android and Windows
+# Napo ES apps — Android and Windows
 
-Build configuration for the **Napo Elementary School** apps:
+The **Napo Elementary School** website and the **NES Admin** staff panel, each as
+its own app. The app shows the live website, so there is nothing to set up and
+nothing to update by hand.
 
-| App | Package | Download assets |
+## Download
+
+Open the **[latest release](https://github.com/saducasjeaboo/napo-es-app/releases/latest)**
+and pick the file for your device:
+
+| Your device | Public school website | Staff admin panel |
 |---|---|---|
-| Napo ES (public site) | `je.site.napoelementaryschool.twa` | `napo-elementary-school.apk`, `napo-elementary-school.exe` |
-| NES Admin (admin panel) | `je.site.napoelementaryschool.admin` | `nes-admin.apk`, `nes-admin.exe` |
+| Android phone or tablet (7.0 or newer) | `napo-elementary-school.apk` | `nes-admin.apk` |
+| Windows 10 / 11 PC | `napo-elementary-school.exe` | `nes-admin.exe` |
 
-Both are Trusted Web Activities: a thin native shell around
-`https://napoelementaryschool.site.je` using the visitor's own Chrome engine, so
-the site's service worker keeps working (visited pages stay readable offline,
-and `offline.php` / `admin/offline.php` show when nothing is cached).
+Everything is included in that one download page. The extra `assetlinks.json`
+file is a verification file for the school's web host — **not** something to
+install (see the note for the developer at the end).
 
-Minimum Android version: 7.0 (API 24), required by `androidx.browser` 2.7.4.
+## Installing
 
-## Download links
+**Android**
 
-Stable — always the newest release:
+1. Tap the `.apk` file you downloaded.
+2. If Android asks, allow installs from this source: **Settings → Apps → Special
+   app access → Install unknown apps**, then allow your browser or file manager.
+3. Open the app.
 
-- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/napo-elementary-school.apk
-- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/nes-admin.apk
-- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/assetlinks.json
+To update later, download the newest file and install it over the old app — your
+settings and sign-in are kept.
 
-- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/napo-elementary-school.exe
-- https://github.com/saducasjeaboo/napo-es-app/releases/latest/download/nes-admin.exe
+**Windows**
 
-The school site's `install.php` and `admin/install-app.php` render these from
-`APP_APK_URL`, `APP_WINDOWS_URL` and `APP_ADMIN_*` in `config/config.php`. The
-public site never links a file directly: the Install page sends visitors to
-`/install/android-download` or `/install/windows-download` first, and only those
-pages have the download buttons.
+1. Run the `.exe` file you downloaded.
+2. If Windows shows *"Windows protected your PC"*, click **More info → Run
+   anyway**. The installers are not signed with a paid certificate, so this
+   warning is expected the first time.
+3. The app opens the live school site.
 
-## Desktop (Windows)
+## Good to know
 
-`desktop/` is one Electron shell built as two apps: the public site and the
-admin panel. NES Dev uses a copy of the same shell in its own repository
-(`saducasjeaboo/nes-dev-app`), because the Developer Panel ships separately.
+- Both apps are thin shells around `https://napoelementaryschool.site.je`, using
+  the phone's or PC's own built-in browser engine. Pages you have already
+  visited stay readable offline; a "No connection" page appears when nothing is
+  cached.
+- Signing in to the admin panel and to the public site are separate, so both can
+  stay signed in at the same time on one computer.
+- The link preview, Google Translate, Maps and the rest of the site keep working
+  exactly as they do in a browser. Links to other websites open in your normal
+  browser.
+- Minimum Android version: 7.0 (API 24).
 
-- `desktop/src/main.js` — the shell: loads the live site, gives each app its own
-  cookie jar, opens other sites in the normal browser, and shows its own
-  "No connection" page with a retry button.
-- `desktop/src/targets/*.json` — one JSON file per app (URL, window title,
-  colours, cookie partition).
-- `desktop/scripts/prepare.js` — copies the chosen target to
-  `src/app-config.json` before electron-builder runs, so each installer carries
-  exactly one app.
-- `desktop/build/*.yml` — electron-builder config per app, including the exact
-  `artifactName` the site's download links expect.
+## For the school's developer
 
-Build locally with `cd desktop && npm install && npm run dist:public` (or
-`dist:admin`). The installers land in `desktop/dist/<target>/` and are build
-output, never committed.
+**Why one release holds every file.** Every download button on the site uses
+`releases/latest/download/<file>`, and GitHub's "latest" is a single release. A
+separate Android release would hide the Windows installers from the site and
+vice versa, so both platforms are attached to the same tag, `app-v<run_number>`.
 
-iOS is still to come; `APP_IOS_URL` points at a file that does not exist yet.
+**Where the site's buttons come from.** `install.php` and `admin/install-app.php`
+build them from `APP_APK_URL`, `APP_WINDOWS_URL` and `APP_ADMIN_*` in
+`config/config.php`. Visitors never download a file directly: the Install page
+sends them to `/install/android-download` or `/install/windows-download` first.
 
-## Icons
+**The installers.** `desktop/` is one Electron shell built twice — `npm run
+dist:public` and `npm run dist:admin`. Always use those scripts: they copy
+`src/targets/<name>.json` to `src/app-config.json` before electron-builder runs,
+so each installer carries exactly one app. A raw `electron-builder` call ships a
+stale target. `desktop/build/*.yml` keeps the `artifactName` the download links
+expect, and the Windows icon is the bare circular seal (transparent
+background, no white tile).
 
-The seal keeps a safe margin on every icon so no launcher mask clips it:
+**The APKs.** `.github/workflows/apps.yml` builds both TWAs on every push to
+`main` with Bubblewrap, using the keystore in the repository secrets, then
+publishes the release. `android/*/twa-manifest.json` must keep
+`"display": "fullscreen"` — that is what removes the address bar, the custom-tab
+toolbar and the Android status bar so the app looks like an ordinary app.
 
-| File | Use |
-|---|---|
-| `assets/icon-maskable-512.png` | Android adaptive/launcher icon (white background, seal at 70%) |
-| `assets/icon-512.png` | Any-purpose manifest icon |
-| `assets/icon-windows.png` | Future Windows build — transparent background, circular seal only |
+**Android verification.** Upload `assetlinks.json` from the release to
+`https://napoelementaryschool.site.je/.well-known/assetlinks.json`. It must be
+served as **JSON**, not as InfinityFree's `aes.js` challenge page — otherwise
+Chrome cannot verify the app and shows a browser toolbar. Check with:
 
-The site generates the same padding for its PWA icons
-(`assets/images/icon-maskable-512.png`, `icon-maskable-192.png`,
-`apple-touch-icon.png`) and for the transparent desktop icon
-(`icon-windows.png`).
+```
+curl -s https://napoelementaryschool.site.je/.well-known/assetlinks.json | head -c 20
+```
 
-## How a build happens
+It should start with `[`. Signing SHA-256:
+`F6:CE:D3:AF:75:FE:5A:76:07:FE:9A:B2:3B:99:0E:CC:33:B9:9A:D6:90:BE:AD:45:21:B0:78:54:6B:4E:9C:53`
 
-`.github/workflows/apps.yml` runs on every push to `main` and on demand, in
-three jobs:
+**Secrets and the keystore.** `ANDROID_KEYSTORE_B64`, `KEYSTORE_PASSWORD`,
+`KEY_PASSWORD` and `KEY_ALIAS` (`napo`) must stay set. Losing the keystore means
+Android refuses to install an update over an existing install — back it up.
 
-1. **android** (Ubuntu) — installs JDK 17 + the Android SDK, builds both TWAs
-   with Bubblewrap using the release keystore from repo secrets, and prints the
-   signing SHA-256.
-2. **windows** (Windows) — `npm ci` in `desktop/`, then electron-builder for
-   both apps, producing the two NSIS installers.
-3. **release** — collects whatever the two jobs produced and attaches
-   `napo-elementary-school.apk`, `napo-elementary-school.exe`, `nes-admin.apk`,
-   `nes-admin.exe` and `assetlinks.json` to one release tagged
-   `app-v<run_number>` (marked latest).
+**Icons.** All of them are produced by `.tools/icons/make-icons.js` in the site
+repository, which also writes the copies under `assets/` that the TWA build
+downloads (the school host answers automated requests with its challenge page,
+so the build cannot read the icons from the site itself). If the site's
+manifest changes materially, copy the new file into `assets/` as well.
 
-Both platforms share a single release on purpose: every download link on the
-site uses `releases/latest/download/<file>`, and GitHub's "latest" is one
-release, so a separate Windows release would hide the APKs from those links.
-
-The Windows installers are not code-signed with a paid certificate, so
-SmartScreen may offer **More info → Run anyway** the first time.
-
-### Build-time workarounds
-
-These exist because of how the hosted runner and the school's host behave:
-
-- `android-actions/setup-android` is pinned to `platform-tools`; its default
-  package list still asks for `tools`, which no longer exists in the SDK repo.
-- Bubblewrap only accepts an SDK that has a `tools` or `bin` folder at its root,
-  so the workflow symlinks `$ANDROID_HOME/bin` to the versioned `cmdline-tools`.
-- Bubblewrap reads the version name from the manifest's `appVersion` key and
-  blocks on a prompt unless it equals the current `appVersionCode`; the workflow
-  writes both from the run number and answers the "regenerate project?" prompt.
-- The icon and web-manifest URLs point at copies in `assets/`, because the school
-  host answers automated requests with its `aes.js` challenge page instead of the
-  file. Chrome still reads the real `/manifest.json` from the site at runtime.
-  If the site's manifest changes materially (name, colours, start URL), copy the
-  new file into `assets/` again.
-
-## Required secrets
-
-| Secret | Meaning |
-|---|---|
-| `ANDROID_KEYSTORE_B64` | base64 of `android.keystore` |
-| `KEYSTORE_PASSWORD` | keystore password |
-| `KEY_PASSWORD` | key password (same value) |
-| `KEY_ALIAS` | key alias (`napo`) |
-
-Losing the keystore means Android refuses to install an update over an existing
-install (signature mismatch) — back it up.
-
-## Signing certificate
-
-SHA-256: `F6:CE:D3:AF:75:FE:5A:76:07:FE:9A:B2:3B:99:0E:CC:33:B9:9A:D6:90:BE:AD:45:21:B0:78:54:6B:4E:9C:53`
-
-## Site verification (removes the address bar)
-
-Upload the release's `assetlinks.json` to
-`https://napoelementaryschool.site.je/.well-known/assetlinks.json`. It lists both
-package names with the fingerprint above. Until it is uploaded the apps work but
-show Chrome's address bar inside the app.
+**iOS** is still to come; `APP_IOS_URL` points at a file that does not exist yet.

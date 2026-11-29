@@ -199,21 +199,52 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-v${{ github.run_number }}
-          name: Napo ES apps v1.0.${{ github.run_number }}
+          name: Napo ES apps v${{ github.run_number }}
           make_latest: true
           body: |
-            Napo ES (public site) and NES Admin (admin panel) — Android and Windows.
+            **Napo ES** is the school website as an app. **NES Admin** is the staff
+            admin panel. Both are below — download the one for your device.
 
-            - `napo-elementary-school.apk` — installs as **Napo ES** on Android
-            - `napo-elementary-school.exe` — installs as **Napo ES** on Windows
-            - `nes-admin.apk` — installs as **NES Admin** on Android
-            - `nes-admin.exe` — installs as **NES Admin** on Windows
-            - `assetlinks.json` — upload to `/.well-known/assetlinks.json` on the
-              site (removes the address bar; not required for the app to work)
+            | Your device | Public school website | Staff admin panel |
+            | --- | --- | --- |
+            | Android 7.0 or newer | `napo-elementary-school.apk` | `nes-admin.apk` |
+            | Windows 10 / 11 | `napo-elementary-school.exe` | `nes-admin.exe` |
 
-            Android will ask you to allow installing from this source the first
-            time. The Windows installers are not signed with a paid certificate,
-            so SmartScreen may offer **More info → Run anyway**.
+            ### Install on Android
+            1. Tap the `.apk` file you downloaded.
+            2. If Android asks, allow installs from this source: **Settings → Apps
+               → Special app access → Install unknown apps**.
+            3. Open the app.
+
+            To update later, download the newest file and install it over the old
+            app — your settings and sign-in are kept.
+
+            ### Install on Windows
+            1. Run the `.exe` file you downloaded.
+            2. If *"Windows protected your PC"* appears, click **More info → Run
+               anyway**. The installers are not signed with a paid certificate, so
+               this warning is expected the first time.
+            3. The app opens the live school site. There is no separate setup.
+
+            ### Good to know
+            - The apps show the live website, so the content is always current.
+            - Both apps work on any device; use the admin panel only with a staff
+              account.
+            - Links to other websites open in your normal browser.
+
+            <details>
+            <summary>For the school's web host / developer</summary>
+
+            `assetlinks.json` is a verification file, **not** an app. Upload it to
+            `https://napoelementaryschool.site.je/.well-known/assetlinks.json` so
+            Android opens the apps without a browser toolbar. It has to be served
+            as JSON: if the host answers with its `aes.js` challenge page, Chrome
+            cannot verify the app and shows the address bar.
+
+            Signing SHA-256:
+            `F6:CE:D3:AF:75:FE:5A:76:07:FE:9A:B2:3B:99:0E:CC:33:B9:9A:D6:90:BE:AD:45:21:B0:78:54:6B:4E:9C:53`
+
+            </details>
           files: |
             release/*.apk
             release/*.exe

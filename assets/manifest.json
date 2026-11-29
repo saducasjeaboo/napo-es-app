@@ -5,9 +5,9 @@
     "description": "Official website of Napo Elementary School, Carcar City, Cebu",
     "start_url": "./index.php",
     "scope": "./",
-    "display": "standalone",
+    "display": "fullscreen",
     "display_override": [
-        "window-controls-overlay",
+        "fullscreen",
         "standalone",
         "minimal-ui"
     ],

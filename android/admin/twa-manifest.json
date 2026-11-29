@@ -3,7 +3,7 @@
   "host": "napoelementaryschool.site.je",
   "name": "NES Admin",
   "launcherName": "NES Admin",
-  "display": "standalone",
+  "display": "fullscreen",
   "themeColor": "#1A3A8A",
   "themeColorDark": "#122a66",
   "navigationColor": "#1A3A8A",

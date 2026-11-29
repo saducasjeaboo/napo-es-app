@@ -4,7 +4,7 @@
   "description": "Developer Panel for the Napo Elementary School website",
   "start_url": "/developer/",
   "scope": "/developer/",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#081426",
   "theme_color": "#0B1B33",

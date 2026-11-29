@@ -25,6 +25,14 @@ let mainWindow = null;
 
 app.setAppUserModelId(config.appId);
 
+/**
+ * Hands a link to Windows: the visitor's browser for http(s), their mail or
+ * phone app for mailto:/tel:. Anything else (file:, about:, …) is ignored.
+ */
+function openExternally(url) {
+  if (/^(https?:|mailto:|tel:)/i.test(url)) shell.openExternal(url);
+}
+
 /** True when `url` belongs to the school's own site (either scheme). */
 function isSiteUrl(url) {
   try {
@@ -127,8 +135,8 @@ function createWindow() {
   contents.setWindowOpenHandler(({ url }) => {
     if (isSiteUrl(url)) {
       contents.loadURL(url);
-    } else if (/^https?:/i.test(url)) {
-      shell.openExternal(url);
+    } else {
+      openExternally(url);
     }
     return { action: 'deny' };
   });
@@ -136,7 +144,7 @@ function createWindow() {
   contents.on('will-navigate', (event, url) => {
     if (isSiteUrl(url)) return;
     event.preventDefault();
-    if (/^https?:/i.test(url)) shell.openExternal(url);
+    openExternally(url);
   });
 
   // Losing the connection should look like the school's app, not like Chrome.

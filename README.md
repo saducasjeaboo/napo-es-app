@@ -1,6 +1,6 @@
-# Napo ES — Android apps
+# Napo ES — apps for Android and Windows
 
-Build configuration for the **Napo Elementary School** Android apps:
+Build configuration for the **Napo Elementary School** apps:
 
 | App | Package | Download assets |
 |---|---|---|

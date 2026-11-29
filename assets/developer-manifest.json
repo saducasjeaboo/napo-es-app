@@ -1,0 +1,26 @@
+{
+  "name": "NES Dev",
+  "short_name": "NES Dev",
+  "description": "Developer Panel for the Napo Elementary School website",
+  "start_url": "/developer/",
+  "scope": "/developer/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#081426",
+  "theme_color": "#0B1B33",
+  "categories": ["productivity", "developer"],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/saducasjeaboo/napo-es-app/main/assets/developer-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/saducasjeaboo/napo-es-app/main/assets/developer-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

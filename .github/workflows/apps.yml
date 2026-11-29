@@ -158,12 +158,19 @@ jobs:
       - name: Build NES Admin (admin panel)
         run: npm run dist:admin
 
+      # Copy both installers to one flat folder: upload-artifact otherwise keeps
+      # the public/ and admin/ subfolders, and the release step only uploads the
+      # files at the top of the folder.
+      - name: Collect installers
+        run: |
+          mkdir installers
+          cp dist/public/napo-elementary-school.exe installers/
+          cp dist/admin/nes-admin.exe installers/
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: |
-            desktop/dist/public/napo-elementary-school.exe
-            desktop/dist/admin/nes-admin.exe
+          path: desktop/installers/*.exe
           if-no-files-found: error
 
   # One release for both platforms: the site's links use
@@ -207,4 +214,7 @@ jobs:
             Android will ask you to allow installing from this source the first
             time. The Windows installers are not signed with a paid certificate,
             so SmartScreen may offer **More info → Run anyway**.
-          files: release/*
+          files: |
+            release/*.apk
+            release/*.exe
+            release/*.json
